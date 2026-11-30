@@ -1,0 +1,48 @@
+version: 2
+
+# This repo is a library of reusable workflows and composite actions. Its own
+# dependencies are the pinned `uses:` references inside .github/workflows/* and
+# actions/*/action.yml — all pinned by commit SHA. Dependabot's github-actions
+# ecosystem keeps those SHAs current (security patches, new releases) instead of
+# letting them rot, which matters more here than usual: everything downstream
+# inherits whatever this repo pins.
+#
+# NOTE: the github-actions ecosystem updates `uses:` references ONLY. It does
+# NOT touch pinned tool/runtime versions held as plain strings in the
+# workflows. Three such pins exist and are bumped by hand:
+#   - node-version  ('24.22.1')  — in reusable-security / -node-ci /
+#                                  -snyk-policy-reconcile input defaults, and
+#                                  hardcoded in ci.yml's validate-yaml job
+#   - snyk-version  ('1.1306.3') — in reusable-security / -container / -publish /
+#                                  -snyk-policy-reconcile input defaults
+#   - yq-version    ('v4.44.3')  — centralised in actions/ensure-yq (one place)
+# Auto-bumping these is tracked separately; see
+# docs/self-references-and-versioning.md ("Auto-updating pinned tool versions").
+updates:
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'sunday'
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ':dependabot: github-actions'
+      include: 'scope'
+    groups:
+      # github-actions has no production/development distinction (unlike npm),
+      # so we cannot mirror the consumer repos' prod/dev lanes. We split on
+      # update-type instead, which is the axis that actually maps to review
+      # risk here:
+      #   actions-major       -> may carry breaking changes; always human review
+      #   actions-patch-minor -> low risk; batched, auto-merge-on-green candidate
+      actions-patch-minor:
+        patterns:
+          - '*'
+        update-types:
+          - 'patch'
+          - 'minor'
+      actions-major:
+        patterns:
+          - '*'
+        update-types:
+          - 'major'
