@@ -1,0 +1,23 @@
+version: 2
+
+# This repo is a library of reusable workflows and composite actions. Its own
+# workflow dependencies are the pinned `uses:` references inside
+# .github/workflows/*. Dependabot's github-actions ecosystem keeps those SHAs
+# current, which matters because downstream users inherit this repo's pins.
+#
+# NOTE: the github-actions ecosystem updates `uses:` references ONLY. It does
+# NOT touch pinned tool/runtime versions held as plain strings in the
+# workflows. Three such pins exist and are currently bumped by hand:
+#   - node-version  ('24.22.1')  — in reusable-security / -node-ci input
+#                                  defaults, and hardcoded in ci.yml's validate-yaml job
+#   - snyk-version  ('1.1306.3') — in reusable-security / -container / -publish
+#                                  input defaults
+updates:
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'daily'
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ':dependabot: github-actions'
+      include: 'scope'
